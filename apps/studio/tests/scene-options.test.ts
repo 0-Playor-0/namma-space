@@ -23,6 +23,13 @@ describe('scene switcher options', () => {
     expect(visibleScenes({ authoring: false, currentUrl: url('fixture') }).map((s) => s.name)).toContain('glb-fixture');
   });
 
+  it('keeps the hostel out of the visitor list until it is enabled', () => {
+    expect(SCENES.find((s) => s.name === 'hostel')?.unlisted).toBe(true);
+    expect(visibleScenes({ authoring: false, currentUrl: url('classroom') }).map((s) => s.name)).not.toContain('hostel');
+    expect(visibleScenes({ authoring: false, currentUrl: url('hostel') }).map((s) => s.name)).toContain('hostel');
+    expect(visibleScenes({ authoring: true, currentUrl: url('classroom') }).map((s) => s.name)).toContain('hostel');
+  });
+
   it('reads the scene name from manifest URLs under any base path', () => {
     expect(sceneNameOf('/NAMMA-SPACE/scenes/apartment/manifest.json')).toBe('apartment');
     expect(sceneNameOf('https://example.com/other.json')).toBeNull();
