@@ -444,7 +444,7 @@ def main() -> int:
         if incoming_observation is not None:
             meta["observation"] = incoming_observation
         source_name = source_names[index] if index < len(source_names) else frame.name
-        record = {"id": frame.stem, "path": str(frame.relative_to(output)), "sha256": hashes[index]}
+        record = {"id": frame.stem, "path": frame.relative_to(output).as_posix(), "sha256": hashes[index]}
         record.update({key: value for key, value in meta.items() if key != "observation" and key != "sourceFilename"})
         record["observation"] = build_observation(
             capture_id=capture_id,

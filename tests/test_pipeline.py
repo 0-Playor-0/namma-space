@@ -8,6 +8,7 @@ nothing about reconstruction quality (see docs/OPEN_ISSUES.md).
 import json
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -306,6 +307,7 @@ sys.exit(0)
     return calls
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="the fake colmap is a #! script, which Windows cannot execute")
 def test_sfm_forces_simple_radial_camera_model(tmp_path, monkeypatch):
     """Regression: OPENCV's 6-parameter single-camera calibration collapsed registration on real photos
     (best fragment 2-20/70 images, pipeline run 2/70) while COLMAP's default SIMPLE_RADIAL registered

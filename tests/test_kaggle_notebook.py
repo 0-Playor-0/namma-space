@@ -25,11 +25,11 @@ def load_builder():
 
 
 def cells():
-    return json.loads(NB.read_text())["cells"]
+    return json.loads(NB.read_text(encoding="utf-8"))["cells"]
 
 
 def test_notebook_is_generated_from_the_builder():
-    assert json.loads(NB.read_text()) == load_builder().build()
+    assert json.loads(NB.read_text(encoding="utf-8")) == load_builder().build()
 
 
 def test_cell_order_install_clone_run_timings_renders_zip():
