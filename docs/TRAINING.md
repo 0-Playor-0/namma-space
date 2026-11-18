@@ -1,6 +1,6 @@
 # Where to run what
 
-**Status: every command below is UNTESTED.** Only COLMAP 4.2.1 and Brush 0.3.0 have been launched (`--help`) on the Windows laptop; no reconstruction has run yet. Record real results in `STATUS.md`.
+**Status:** the Windows Brush path (section 1) has run end to end on the team laptop (see *Measured on our hardware*). The other paths are still untested on a GPU.
 
 The pipeline is split so heavy work can move between machines. The hand-off is a folder (`work/<name>/dataset`, produced by COLMAP): copy it, train anywhere, copy the `.ply` back.
 
@@ -46,6 +46,14 @@ sequential matching with vocabulary-tree loop closure, the global mapper (falls 
 with MCMC, scale/anisotropy regularisation and antialiasing. `--exhaustive` matches all pairs. Every stage's wall
 time, the GPU and tool versions, and frame/registration counts are in `report.json`. Without Node or WebGPU the
 web splat falls back to a compressed PLY (`pipeline/compressed_ply.py`), which the studio loads.
+
+## Measured on our hardware
+
+| Date | Machine | Input | Profile | frames | sfm | train | compress | other | Total | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18 Nov 2026 | Team laptop, Windows 11, RTX 5060 8 GB, COLMAP 4.2.1 + Brush 0.3.0 | `tests/sample_data/capture_short.mp4` (97 frames) | preview | 3 s | 77 s (97/97 registered, global mapper) | 166 s (7k steps) | 9 s (3.7 MB .sog) | 4 s | about 4.3 min | checks passed; nav grid 3.6 m² walkable (expected for the short clip) |
+
+The pipeline ran at below-normal priority with a thermal guard (pause at 83 °C GPU or < 400 MB free RAM); it never had to pause.
 
 ## Moving between machines
 ```text

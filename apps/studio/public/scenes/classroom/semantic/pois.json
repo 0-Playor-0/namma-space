@@ -20,5 +20,77 @@
   "description": "Where the walk-through begins (a real camera position from the capture).",
   "confidence": 1,
   "source": "operator"
+ },
+ {
+  "id": "window-wall",
+  "label": "Window wall",
+  "category": "landmark",
+  "position": [
+   -6.464,
+   1.214,
+   1.801
+  ],
+  "approachPoint": [
+   -3.937,
+   1.45,
+   1.865
+  ],
+  "aliases": [
+   "windows",
+   "curtains",
+   "window"
+  ],
+  "description": "Row of windows with orange curtains along the side of the room.",
+  "confidence": 0.8,
+  "source": "operator"
+ },
+ {
+  "id": "storage-shelves",
+  "label": "Storage cubbies",
+  "category": "furniture",
+  "position": [
+   -5.51,
+   1.041,
+   4.357
+  ],
+  "approachPoint": [
+   -2.642,
+   1.45,
+   2.628
+  ],
+  "aliases": [
+   "shelves",
+   "cubbies",
+   "lockers",
+   "storage",
+   "rack"
+  ],
+  "description": "Black open shelving unit for bags and books.",
+  "confidence": 0.8,
+  "source": "operator"
+ },
+ {
+  "id": "study-desks",
+  "label": "Study desks",
+  "category": "furniture",
+  "position": [
+   0.682,
+   0.5,
+   -2.858
+  ],
+  "approachPoint": [
+   1.687,
+   1.45,
+   0.276
+  ],
+  "aliases": [
+   "desks",
+   "tables",
+   "study area",
+   "seats"
+  ],
+  "description": "Rows of study desks in the middle of the room.",
+  "confidence": 0.8,
+  "source": "operator"
  }
 ]

@@ -24,8 +24,10 @@ State on 18 Nov 2026, branch `main`. Everything below is either not done or done
 
 ## Viewer and navigation
 - **Zones and labels are not occluded** by the splat or furniture.
-- **The classroom has one POI** (Start). The apartment has seven. Tag the classroom's desks, door and board with the
-  POI editor (`?edit=1`) and commit the exported `pois.json`.
+- **Classroom POIs**: Start, Window wall, Storage cubbies and Study desks (18 Nov), each placed from the capture's
+  camera poses and checked in the viewer. The room has no board, and the video never films a door, so neither is
+  tagged. A wall mirror and the open floor were tried and dropped: the splat is too blurry there to place them
+  reliably.
 - **One floor only**: no stairs, lifts or multi-storey routes.
 - **Phones**: tested in Chrome's 390 px touch emulation only, not on a real iPhone or Android device; there is no
   virtual joystick (walking is Follow route).
