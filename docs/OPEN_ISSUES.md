@@ -21,6 +21,10 @@ State on 18 Nov 2026, branch `main`. Everything below is either not done or done
 - **Unfilmed areas smear** (doorway, ceiling, room edges): re-film using the coverage report (`work/<name>/coverage/RECAPTURE.txt`).
   The viewer hides splats centred outside the scene bounds (+0.3 m), not large splats inside the room.
 - **Scale is estimated** from an assumed 1.45 m camera height (about ±15 %).
+- **People in the classroom capture** were masked out of training (`dataset_masked`, 895 masks). Checked 18 Nov at
+  five close-up spots where students sat: only faint coloured smears remain, no faces.
+- **Hostel full-quality run** (handoff step 2.2) is waiting for `VID20261115115755.mp4`; the smoke test on the team
+  laptop passed (times in `docs/TRAINING.md`).
 
 ## Viewer and navigation
 - **Zones and labels are not occluded** by the splat or furniture.

@@ -1,0 +1,57 @@
+# Facts for the submission material
+
+For whoever makes the screen recordings, demo video, PDF and abstract (`docs/HANDOFF_UJESHA.md`, step 7).
+Checked 18 Nov 2026 against production and the scene files on `main`. The hostel section changes after Part B.
+
+## Production
+
+<https://namma-space-pearl.vercel.app>. It opens on the classroom.
+
+Production check, 18 Nov:
+- every scene file on the live site matched `main`;
+- the classroom loads in about 15–20 s on a cold visit;
+- the apartment deep link to the bathroom plotted a 4.4 m route, and Follow route walked it;
+- the typo search "toilett" found Bathroom;
+- no console errors.
+
+## Scenes to show
+
+| Scene | Deep link | What it is | Places | Scale | Walkable floor (grid) | Splat size |
+|---|---|---|---|---|---|---|
+| Classroom (default) | [`/?scene=classroom`](https://namma-space-pearl.vercel.app/?scene=classroom) | Our phone video, Gaussian splat (Brush) | Start, Window wall, Storage cubbies, Study desks | Estimated (assumed 1.45 m camera height, about ±15 %) | 34.9 m² | 23.1 MB |
+| Apartment | [`/?scene=apartment`](https://namma-space-pearl.vercel.app/?scene=apartment) | Meta Eyeful Tower "apartment", an external benchmark dataset (MIT), Gaussian splat trained by us | Kitchen island, Bedroom doorway, Desk and monitors, Living room sofa, Cooker and microwave, Front door, Bathroom | Known (the dataset's metric poses) | 26.2 m² | 7.1 MB |
+| Workshop room | [`/?scene=real-room`](https://namma-space-pearl.vercel.app/?scene=real-room) | Our 70 photos (40 registered by COLMAP). The splat is the sparse point cloud, not a trained splat. | Washbasin, Luggage corner, Workshop entrance | Not stated | 91.8 m² | 0.5 MB |
+| Hostel | `/?scene=hostel` (not in the switcher yet) | Our phone video, Kaggle **preview** run; blurry | Start | Estimated | 16.2 m² in 18 pieces, 202 m² unknown | 7.7 MB |
+
+**Deep links:**
+- `?scene=<name>&poi=<id>&route=1` opens a scene, selects a place and plots the route. For example:
+  - [classroom → storage cubbies](https://namma-space-pearl.vercel.app/?scene=classroom&poi=storage-shelves&route=1)
+  - [apartment → bathroom](https://namma-space-pearl.vercel.app/?scene=apartment&poi=bathroom&route=1)
+- **Classroom place IDs:** `start`, `window-wall`, `storage-shelves`, `study-desks`.
+- **Apartment place IDs:** `kitchen-island`, `bedroom-door`, `workstation`, `living-room`, `cooker`, `entrance`, `bathroom`.
+
+The classroom places go live once branch `ujesha/finish-deploy` is merged into `main`. Until then the live classroom has only Start.
+
+## Reconstruction numbers (our hardware)
+
+| Run | Machine | Input | Camera poses | People masking | Training | Compress |
+|---|---|---|---|---|---|---|
+| Classroom (live) | Team laptop, RTX 5060 8 GB, COLMAP 4.2.1 + Brush 0.3.0 | 895 frames from the phone video; 97.5 % registered | 4.2 h | 9 min | 7.9 h (30k steps, up to 1.5M splats) | 54 s |
+| Apartment (live) | Same laptop | 958 dataset photos at 1481×2243 | dataset's own poses | none | 8.4 h (30k steps) | — |
+| Smoke test | Same laptop | `tests/sample_data/capture_short.mp4`, 97 frames, preview profile | 77 s | none | 166 s (7k steps) | 9 s; about 4.3 min in total |
+
+The laptop runs the pipeline at low priority with a thermal guard, so these times are slower than an unthrottled run.
+
+## Honest limitations (say these)
+
+- **Blur away from the filmed path.** Areas the phone didn't film (ceiling, doorways, room edges) smear or streak.
+- **Scale is estimated** for our own captures (about ±15 %); only the apartment's is known.
+- **One floor only:** no stairs, lifts or multi-storey routes.
+- **Phones:**
+  - look-around, tap and Follow route work in Chrome's touch emulation;
+  - not yet tested on a real iPhone or Android;
+  - no virtual joystick.
+- **Labels and zones aren't hidden behind furniture** (no occlusion).
+- **People:** the classroom was filmed with students present. They were masked out of training. Close-ups show only faint coloured smears where people sat, with no faces (checked at five close-up spots on 18 Nov).
+- **The workshop room isn't a trained splat,** and the hostel is a preview run. Present the classroom and the apartment as the main results.
+- **Live Scan** (phone camera to the studio) works only on the dev server, as the tab says.
