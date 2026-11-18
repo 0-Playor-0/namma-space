@@ -40,7 +40,7 @@ flowchart LR
   subgraph Capture
     V[Phone video<br/>1080p, 1-2 min] --> F[frames + blur filter]
   end
-  subgraph Pipeline["pipeline/ (Python, GPU: Kaggle T4 or Windows NVIDIA)"]
+  subgraph Pipeline["pipeline/ (Python, our own NVIDIA GPU: Windows or Linux)"]
     F --> S[Camera poses<br/>COLMAP / pycolmap<br/>sequential + loop closure]
     S --> T[Gaussian splat training<br/>gsplat MCMC or Brush]
     T --> C[clean_splat<br/>needles, floaters, room box]
@@ -74,14 +74,8 @@ npm run dev        # http://localhost:5173
 ## Reconstruct your own space
 
 Film one continuous landscape video per room, 1–2 minutes at walking pace, exposure and focus locked
-([capture SOP](docs/SOP.md)). Then either:
-
-**A. Kaggle (free GPU, nothing to install).** Upload [`notebooks/kaggle_reconstruct.ipynb`](notebooks/kaggle_reconstruct.ipynb)
-to Kaggle, choose **GPU T4 x2** and **Internet on**, add your video as input and **Run All**. Its first cell lists
-the five clicks and the pinned versions. It writes `scene_bundle.zip` with the stage timings in `report.json`.
-*This path is tested on the CPU only so far; the GPU stages have not yet run on Kaggle.*
-
-**B. Windows PC with an NVIDIA GPU** (the path the live classroom came from):
+([capture SOP](docs/SOP.md)). Reconstruction runs on our own machines with an NVIDIA GPU. On Windows (the path the
+live classroom came from):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\setup_tools.ps1
@@ -90,7 +84,12 @@ powershell -ExecutionPolicy Bypass -File scripts\setup_tools.ps1
 ```
 
 Linux works the same way after `scripts/setup_tools.sh` (pycolmap + gsplat). `--profile preview` gives a quick
-720p result. Copy `work/<name>/bundle/` to `apps/studio/public/scenes/<name>/` and open
+720p result: the sample clip (`tests/sample_data/capture_short.mp4`) takes about 4 minutes on the team laptop's
+RTX 5060 (measured times in [docs/TRAINING.md](docs/TRAINING.md)). On an 8 GB GPU add `--max-splats 1000000` if
+training runs out of memory.
+
+*Kaggle* ([`notebooks/kaggle_reconstruct.ipynb`](notebooks/kaggle_reconstruct.ipynb)) is no longer used: it was
+tested on the CPU only and never run on a Kaggle GPU. Copy `work/<name>/bundle/` to `apps/studio/public/scenes/<name>/` and open
 `/?scene=/scenes/<name>/manifest.json`. Details: [docs/TRAINING.md](docs/TRAINING.md), [pipeline/](pipeline/).
 
 ## Tag places (POI editor)
@@ -117,9 +116,9 @@ The contract is `apps/studio/src/types/scene.ts` (zod); `apps/studio/scripts/val
 
 | Suite | Command | Count |
 |---|---|---|
-| Studio unit (Vitest) | `cd apps/studio && npm test` | 823 |
+| Studio unit (Vitest) | `cd apps/studio && npm test` | 829 |
 | Studio end to end (Playwright) | `cd apps/studio && npm run test:e2e` | 37 (4 need a camera/WebRTC and fail headless) |
-| Pipeline (pytest, CPU) | `python -m pytest tests` | 127 |
+| Pipeline (pytest, CPU) | `python -m pytest tests` | 179 (11 skip without GPU tools) |
 
 Coverage (`cd apps/studio && npm run test:coverage`, v8): the POI, search and navigation modules in `src/lib`
 (`poiIndex`, `poiOverlay`, `poiEditor`, `poiSearch`, `navigation`, `routeGeometry`, `routeGuidance`, `routeFlight`)
@@ -134,7 +133,7 @@ have **98.2 % line and 91.5 % branch coverage**; all of `src/lib` has 91.4 % lin
 | `apps/studio/src/engine/` | PlayCanvas viewer (`PlayCanvasViewer.ts`), splat crop, tweens |
 | `apps/studio/public/scenes/` | Scene bundles shipped with the site |
 | `pipeline/` | Reconstruction: frames, poses, training, cleaning, compression, scene bundle |
-| `notebooks/` | Kaggle notebook (and its generator) |
+| `notebooks/` | Kaggle notebook and its generator (no longer used; CPU-tested only) |
 | `tests/` | Pipeline tests and the sample capture (`tests/sample_data/`) |
 | `scripts/` | Tool setup for Windows (`setup_tools.ps1`) and Linux (`setup_tools.sh`) |
 | `docs/` | Design notes, capture SOP, training guide, open issues; `docs/submission/` holds the submissions |
@@ -146,7 +145,7 @@ have **98.2 % line and 91.5 % branch coverage**; all of `src/lib` has 91.4 % lin
 - **Splat artefacts.** Views far from where the phone went streak or blur; the floor ribbon can float slightly
   above a lumpy splat floor. The bounds crop hides the haze outside the room, but not large splats inside it.
 - **One floor.** No stairs, lifts or multi-storey routing.
-- **The Kaggle notebook has not run on a GPU yet** (see above). Reconstruction needs an NVIDIA GPU.
+- **Reconstruction needs an NVIDIA GPU** on one of our own machines (the Kaggle notebook was dropped).
 - **Phones:** touch look and tap work; there is no virtual joystick, so walking means Follow route.
 
 Open problems and next steps: [docs/OPEN_ISSUES.md](docs/OPEN_ISSUES.md). Third-party tools and licences: [CREDITS.md](CREDITS.md).
