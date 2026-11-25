@@ -9,6 +9,7 @@ The pipeline is split so heavy work can move between machines. The hand-off is a
 | Team laptop, Linux (RTX 5060, 8 GB) | capture processing, dev, viewer | Nerfstudio or Brush | Blackwell (sm_120) needs a PyTorch build with CUDA 12.8+ |
 | Lab PC, Windows (A4000, 16 GB) | heavy training | **Brush** (zero setup), or Nerfstudio inside **WSL2** | native-Windows gsplat needs MSVC build tools + CUDA toolkit; avoid unless required |
 | Any laptop | viewer only | none | WebGL2 browser is enough |
+| 20 Nov 2026 | Team laptop (RTX 5060 8 GB, thermal guard) | hostel video, 5 min 16 s, 876 frames, `--mask-people` | final | 224 s | 1,495 s | 2,620 s | 15 s | people masks 2,876 s; rest 40 s | about 2 h | 689K splats trained, 244K after a wrong-scale clean; see OPEN_ISSUES |
 
 ## 1. Windows A4000 machine, Brush (recommended first)
 ```powershell

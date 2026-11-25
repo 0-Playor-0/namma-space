@@ -39,6 +39,7 @@ The classroom places go live once branch `ujesha/finish-deploy` is merged into `
 | Classroom (live) | Team laptop, RTX 5060 8 GB, COLMAP 4.2.1 + Brush 0.3.0 | 895 frames from the phone video; 97.5 % registered | 4.2 h | 9 min | 7.9 h (30k steps, up to 1.5M splats) | 54 s |
 | Apartment (live) | Same laptop | 958 dataset photos at 1481×2243 | dataset's own poses | none | 8.4 h (30k steps) | — |
 | Smoke test | Same laptop | `tests/sample_data/capture_short.mp4`, 97 frames, preview profile | 77 s | none | 166 s (7k steps) | 9 s; about 4.3 min in total |
+| Hostel (not live) | Same laptop | 876 frames, 5 min 16 s video; 874 placed, but some poses are wrong | 25 min | 48 min | 44 min (30k steps) | 15 s |
 
 The laptop runs the pipeline at low priority with a thermal guard, so these times are slower than an unthrottled run.
 

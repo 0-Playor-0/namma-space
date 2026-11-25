@@ -23,8 +23,19 @@ State on 18 Nov 2026, branch `main`. Everything below is either not done or done
 - **Scale is estimated** from an assumed 1.45 m camera height (about ±15 %).
 - **People in the classroom capture** were masked out of training (`dataset_masked`, 895 masks). Checked 18 Nov at
   four close-up spots where students sat (not the whole room): only faint coloured smears remain, no faces.
-- **Hostel full-quality run** (handoff step 2.2) is waiting for `VID20261115115755.mp4`; the smoke test on the team
-  laptop passed (times in `docs/TRAINING.md`).
+- **Hostel full-quality run** (handoff step 2.2) finished 20 Nov on the team laptop; not installed. Compared with the
+  installed preview on 25 Nov (12 camera spots for the new one; only the start spot for the installed one):
+  - The automatic scale was about 3.7x too small. `estimate_scale` takes the 3rd percentile of all points below the
+    camera as the floor; here stray points far below the glossy floor won. The floor near the path is 0.78 units below the
+    camera, so 1.45 m gives about 1.86 m/unit, not 0.507. Still an estimate: no distance has been measured on site.
+  - `clean_splat` uses that scale, so its 0.35 m tube was about 1.3 m: it deleted 430,881 of 689,177 splats.
+    `--metres-per-unit` does not reach `clean_splat`, and does not correct the floor height.
+  - Rebuilt without retraining at 1.86 (`work/hostel_v2`, local): 533K splats, 9.5 MB, 55.3 m2 walkable. Lobby, doors and
+    corridor are readable. Black patches remain on the ceiling and floor.
+  - Camera poses are wrong in places despite 874/876 registered: a ~21 m jump at frame 623 (the walk back is placed as a
+    second corridor) and the opening frames run off to one corner. Routes through those parts are not trustworthy.
+  - The estimator is not fixed in the code yet; the re-filmed hostel could hit it too.
+  - The smoke clip and the installed hostel have not been checked for the same scale error.
 
 ## Viewer and navigation
 - **Zones and labels are not occluded** by the splat or furniture.
