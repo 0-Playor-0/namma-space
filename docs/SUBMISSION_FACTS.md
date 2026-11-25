@@ -8,7 +8,7 @@ Checked 18 Nov 2026 against production and the scene files on `main`. The hostel
 <https://namma-space-pearl.vercel.app>. It opens on the classroom.
 
 Production check, 18 Nov:
-- every scene file on the live site matched `main`;
+- the asset checksums declared in every live scene manifest matched `main`;
 - the classroom loads in about 15–20 s on a cold visit;
 - the apartment deep link to the bathroom plotted a 4.4 m route, and Follow route walked it;
 - the typo search "toilett" found Bathroom;
@@ -52,6 +52,6 @@ The laptop runs the pipeline at low priority with a thermal guard, so these time
   - not yet tested on a real iPhone or Android;
   - no virtual joystick.
 - **Labels and zones aren't hidden behind furniture** (no occlusion).
-- **People:** the classroom was filmed with students present. They were masked out of training. Close-ups show only faint coloured smears where people sat, with no faces (checked at five close-up spots on 18 Nov).
+- **People:** the classroom was filmed with students present. They were masked out of training. Close-ups show only faint coloured smears where people sat, with no faces (checked at four close-up spots on 18 Nov; not the whole room).
 - **The workshop room isn't a trained splat,** and the hostel is a preview run. Present the classroom and the apartment as the main results.
 - **Live Scan** (phone camera to the studio) works only on the dev server, as the tab says.
