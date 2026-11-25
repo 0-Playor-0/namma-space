@@ -54,7 +54,7 @@ web splat falls back to a compressed PLY (`pipeline/compressed_ply.py`), which t
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18 Nov 2026 | Team laptop, Windows 11, RTX 5060 8 GB, COLMAP 4.2.1 + Brush 0.3.0 | `tests/sample_data/capture_short.mp4` (97 frames) | preview | 3 s | 77 s (97/97 registered, global mapper) | 166 s (7k steps) | 9 s (3.7 MB .sog) | 4 s | about 4.3 min | checks passed; nav grid 3.6 m² walkable (expected for the short clip) |
 
-The pipeline ran at below-normal priority with a thermal guard (pause at 83 °C GPU or < 400 MB free RAM); it never had to pause.
+The pipeline ran at below-normal priority with a thermal guard (pause at 83 °C GPU or < 400 MB free RAM). The smoke test never paused; the hostel run paused many times, so its times are longer than unthrottled ones.
 
 ## Moving between machines
 ```text
