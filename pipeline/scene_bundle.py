@@ -522,9 +522,12 @@ def bake_ply(src: Path, dst: Path, s: float, R: np.ndarray, t: np.ndarray) -> in
 
 def build(sparse: Path, splat: Path, out: Path, title: str, quality: dict | None = None,
           metres_per_unit: float | None = None, dense_splat: Path | None = None,
-          filmed_radius: float = FILMED_RADIUS_M, reach_radius: float = REACH_RADIUS_M) -> dict:
+          filmed_radius: float = FILMED_RADIUS_M, reach_radius: float = REACH_RADIUS_M,
+          scale_known: bool = True) -> dict:
     """`splat` must already be in the world frame (bake_ply with world_alignment's transform). `dense_splat`
-    (default: `splat` itself when it is a PLY) is the world-frame splat read for dense nav evidence."""
+    (default: `splat` itself when it is a PLY) is the world-frame splat read for dense nav evidence.
+    `scale_known=False` marks a given `metres_per_unit` as an operator's estimate, not a measurement."""
+    known = bool(metres_per_unit) and scale_known
     a = world_alignment(sparse, out / "_sparse_txt", metres_per_unit)
     R, s, t, P, C, centres, axes = a["R"], a["s"], a["t"], a["P"], a["C"], a["centres"], a["axes"]
     floor, ceiling = a["floor"], a["ceiling"]
@@ -559,7 +562,8 @@ def build(sparse: Path, splat: Path, out: Path, title: str, quality: dict | None
              "confidence": 1, "source": "operator"}]
     (out / "semantic" / "pois.json").write_text(json.dumps(pois, indent=1), encoding="utf-8")
     room_h = (ceiling - floor) * s
-    warnings = [] if metres_per_unit else [
+    warnings = [] if known else [
+        f"Scale is estimated ({s:.3f} m per model unit, set by hand)" if metres_per_unit else
         f"Scale is estimated from an assumed {ASSUMED_CAMERA_HEIGHT_M} m camera height "
         f"(room height comes out at {room_h:.2f} m)."]
     if not 2.2 <= room_h <= 4.5:
@@ -568,8 +572,8 @@ def build(sparse: Path, splat: Path, out: Path, title: str, quality: dict | None
     navgrid_png(nav, Cw[:, [0, 2]], out / "quality" / "navgrid.png")
     q = quality or {
         "status": "needs-review", "readiness": "navigation_ready", "warnings": warnings,
-        "checks": [{"id": "scale", "label": "Scale", "status": "passed" if metres_per_unit else "warning",
-                    "detail": f"{s:.3f} m per model unit, {'known' if metres_per_unit else 'estimated'}"}]}
+        "checks": [{"id": "scale", "label": "Scale", "status": "passed" if known else "warning",
+                    "detail": f"{s:.3f} m per model unit, {'known' if known else 'estimated'}"}]}
     q.setdefault("measured", {}).update(nav_stats)  # the studio schema's free-form `measured` record
     (out / "quality" / "report.json").write_text(json.dumps(q, indent=1), encoding="utf-8")
 
@@ -588,7 +592,7 @@ def build(sparse: Path, splat: Path, out: Path, title: str, quality: dict | None
                           "sha256": hashlib.sha256(splat.read_bytes()).hexdigest()}],
         "collisionAsset": None, "navigationUri": "navigation/grid.json",
         "semanticUri": "semantic/pois.json", "qualityUri": "quality/report.json",
-        "scaleStatus": "known" if metres_per_unit else "estimated",
+        "scaleStatus": "known" if known else "estimated",
         "provenance": {"pipeline": "pipeline/scene_bundle.py", "pipelineVersion": "0.1.0",
                        "capturedAt": "", "source": "Smartphone video capture", "notes": notes},
     }
@@ -613,6 +617,8 @@ if __name__ == "__main__":
     ap.add_argument("--respawn", action="store_true", help="only re-pick the spawn of the existing bundle at <out>")
     ap.add_argument("--title", default="Captured room")
     ap.add_argument("--metres-per-unit", type=float, help="known model scale; skips the camera-height guess")
+    ap.add_argument("--scale-estimated", action="store_true",
+                    help="the --metres-per-unit value is an estimate, not a measurement: keep scaleStatus 'estimated'")
     ap.add_argument("--dense-splat", type=Path, help="world-frame float PLY for dense nav evidence "
                                                      "(default: the web splat when it is a PLY)")
     ap.add_argument("--filmed-radius", type=float, default=FILMED_RADIUS_M,
@@ -628,4 +634,4 @@ if __name__ == "__main__":
         print(f"baked {bake_ply(a.splat, a.out, al['s'], al['R'], al['t'])} splats -> {a.out}")
     else:
         build(a.sparse, a.splat, a.out, a.title, metres_per_unit=a.metres_per_unit, dense_splat=a.dense_splat,
-              filmed_radius=a.filmed_radius, reach_radius=a.reach_radius)
+              filmed_radius=a.filmed_radius, reach_radius=a.reach_radius, scale_known=not a.scale_estimated)

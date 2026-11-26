@@ -57,6 +57,19 @@ def test_bundle_known_scale(tmp_path):
     assert stats["room_height_m"] == pytest.approx(2.6, rel=0.05)
 
 
+def test_bundle_estimated_scale_set_by_hand(tmp_path):
+    # A scale read off the model by hand is used, but not claimed as measured.
+    model = write_model(tmp_path / "m", 0.3)
+    splat = tmp_path / "scene.sog"
+    splat.write_bytes(b"not a real splat")
+    stats = scene_bundle.build(model, splat, tmp_path / "bundle", "Synthetic", metres_per_unit=1.0,
+                               scale_known=False)
+    manifest = json.loads((tmp_path / "bundle" / "manifest.json").read_text())
+    quality = json.loads((tmp_path / "bundle" / "quality" / "report.json").read_text())
+    assert stats["metres_per_unit"] == 1.0 and manifest["scaleStatus"] == "estimated"
+    assert quality["checks"][0]["status"] == "warning" and "estimated" in quality["warnings"][0]
+
+
 def test_given_scale_finds_the_floor_despite_points_below_it():
     # Hostel, 20 Nov 2026: reflections in a glossy floor sat far below it, so the lowest-percentile floor and
     # the camera-height scale came out 3.7x too small. With the scale given, the floor is the point layer

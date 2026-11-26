@@ -455,7 +455,7 @@ def train(dataset: Path, work: Path, steps: int, trainer: str, report: Report, l
 
 # ---------------------------------------------------------------- publish
 def publish(web_splat: Path, title: str, report: Report, work: Path, sparse: Path | None = None,
-            metres_per_unit: float | None = None) -> None:
+            metres_per_unit: float | None = None, scale_known: bool = True) -> None:
     """Build the studio scene bundle (manifest, splat, navigation grid, start POI, quality report) in
     work/<name>/bundle/ from the COLMAP model. Copy that folder to apps/studio/public/scenes/<name>/ to open it."""
     if sparse is None:
@@ -465,7 +465,7 @@ def publish(web_splat: Path, title: str, report: Report, work: Path, sparse: Pat
         import scene_bundle
         world = work / "world" / "splat_world.ply"  # float, world frame: exact opacities for dense nav evidence
         report.data["bundle"] = scene_bundle.build(sparse, web_splat, work / "bundle", title,
-                                                   metres_per_unit=metres_per_unit,
+                                                   metres_per_unit=metres_per_unit, scale_known=scale_known,
                                                    dense_splat=world if world.is_file() else None)
     except Exception as e:  # noqa: BLE001 (a bundle failure must not lose the trained splat)
         report.check("bundle", False, f"scene bundle failed: {e}", "warn")
@@ -574,6 +574,9 @@ def main() -> int:
     ap.add_argument("--metres-per-unit", type=float, default=None,
                     help="known model scale (metres per COLMAP unit) instead of the 1.45 m camera-height guess; "
                          "from a measured distance: old metres_per_unit x real / measured-in-viewer")
+    ap.add_argument("--scale-estimated", action="store_true",
+                    help="--metres-per-unit is an estimate (e.g. read off the floor by hand), not a measurement: "
+                         "the manifest keeps scaleStatus 'estimated'")
     ap.add_argument("--approve", type=Path, metavar="WORKDIR", help="mark a run inspected_ok after viewing it")
     ap.add_argument("--note", default="", help="inspection note stored with --approve")
     a = ap.parse_args()
@@ -683,6 +686,17 @@ def main() -> int:
         except Exception as e:  # coverage is advice, never a reason to lose a run
             report.check("coverage:room_closed", False, f"coverage could not run: {e}", "warn")
 
+        txt = sparse / "images.txt" if (sparse / "images.txt").exists() else work / "coverage" / "sparse_txt" / "images.txt"
+        try:
+            jumps = checks.pose_jumps(txt)
+            report.data["sfm_pose_jumps"] = jumps[:10]
+            report.check("sfm_pose_jumps", not jumps, "the camera path is continuous" if not jumps else
+                         f"{len(jumps)} jump(s) in the camera path, largest {jumps[0]['from']} -> {jumps[0]['to']} "
+                         f"({jumps[0]['step_x_median']}x the median step): frames after it are probably placed wrong. "
+                         "Train on the continuous part only, or re-film with a loop back to the start.", "warn")
+        except Exception as e:  # advice only
+            report.check("sfm_pose_jumps", False, f"pose-jump check could not run: {e}", "warn")
+
         if a.mask_people:
             with Timer() as t:
                 masked = work / "dataset_masked"
@@ -770,7 +784,7 @@ def main() -> int:
                          encoder=ws.get("encoder"))
 
         with Timer() as t:
-            publish(web_splat, a.title, report, work, publish_sparse, a.metres_per_unit)
+            publish(web_splat, a.title, report, work, publish_sparse, a.metres_per_unit, not a.scale_estimated)
         report.stage("publish", t.seconds)
         report.data["total_seconds"] = round(time.time() - started, 1)
         report.data["status"] = AWAITING_INSPECTION
