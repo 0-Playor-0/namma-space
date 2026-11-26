@@ -12,6 +12,7 @@ WARN_REGISTRATION = 0.60
 MAX_REPROJ_PX = 1.5
 MIN_SPARSE_POINTS = 2000
 MIN_SPLATS = 50_000
+POSE_JUMP_FACTOR = 20.0  # a camera step this many times the median step is a pose jump
 
 REQUIRED_PLY_PROPS = {"x", "y", "z", "opacity", "scale_0", "scale_1", "scale_2",
                       "rot_0", "rot_1", "rot_2", "rot_3", "f_dc_0", "f_dc_1", "f_dc_2"}
@@ -37,6 +38,33 @@ def colmap_model_stats(model_dir: Path, log: Path) -> dict:
         "mean_reprojection_error_px": grab(r"Mean reprojection error:\s*([\d.]+)"),
         "mean_track_length": grab(r"Mean track length:\s*([\d.]+)"),
     }
+
+
+def pose_jumps(images_txt: Path, factor: float = POSE_JUMP_FACTOR) -> list[dict]:
+    """Jumps in the solved camera path, largest first: consecutive frames (file-name order, which is capture
+    order) whose centres are more than `factor` x the median step apart.
+
+    A walk is continuous, so a jump means the solve placed the frames after it wrong (on the hostel run a
+    repetitive corridor put the walk back 21 m away). Reprojection error does not catch this: each side of
+    the jump is self-consistent."""
+    rows = [ln for ln in images_txt.read_text().splitlines() if not ln.startswith("#")]
+    cams = []
+    for ln in rows[::2]:
+        p = ln.split()
+        w, x, y, z = map(float, p[1:5])
+        R = [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+             [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+             [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]]
+        t = list(map(float, p[5:8]))
+        cams.append((p[9], [-sum(R[r][c] * t[r] for r in range(3)) for c in range(3)]))
+    cams.sort()
+    steps = [sum((a - b) ** 2 for a, b in zip(c0[1], c1[1])) ** 0.5 for c0, c1 in zip(cams, cams[1:])]
+    if len(steps) < 3:
+        return []
+    med = sorted(steps)[len(steps) // 2] or 1e-9
+    jumps = [{"from": cams[i][0], "to": cams[i + 1][0], "step_x_median": round(st / med, 1)}
+             for i, st in enumerate(steps) if st > factor * med]
+    return sorted(jumps, key=lambda j: -j["step_x_median"])
 
 
 def split_extra_models(extra_sizes: list[int], total_frames: int, min_frac: float = 0.10, min_images: int = 10) -> tuple[int, list[int]]:
