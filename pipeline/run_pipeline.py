@@ -730,6 +730,10 @@ def main() -> int:
                 raise PipelineError(str(e)) from e
             report.data["clean_splat"] = {"ok": True, "src": str(splat), **stats}
             report.save()
+            if stats.get("floaters_skipped"):
+                report.check("clean_scale", False, f"{stats['floaters_skipped']:,} of {stats['splats_in']:,} splats "
+                             "lie within the camera-path tube, so the estimated scale is probably wrong; those "
+                             "splats were kept. Set the scale with --metres-per-unit (handoff step 5).", "warn")
             splat = cleaned
         report.stage("clean", t.seconds)
 

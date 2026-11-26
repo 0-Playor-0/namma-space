@@ -239,6 +239,20 @@ def test_clean_still_trims_a_normal_splat(tmp_path):
     assert stats["splats_out"] > 0.1 * stats["splats_in"] and (tmp_path / "out.ply").exists()
 
 
+def test_clean_keeps_the_camera_path_when_too_much_lies_on_it(tmp_path):
+    # A scale guess far too small makes the camera-path tube swallow real geometry (hostel, 20 Nov 2026).
+    src = tmp_path / "splat.ply"
+    s = _fake_splats(1000)
+    train_gsplat.write_ply(src, **s)
+    _, props, d = clean_splat.read_ply(src)
+    xyz = d[:, [props.index("x"), props.index("y"), props.index("z")]]
+    cams = xyz[:500:5]                                      # cameras sit on half the splats
+    stats = clean_splat.clean(src, tmp_path / "out.ply", cameras=cams, camera_radius=1e9)
+    assert stats["floaters_skipped"] == 1000 and stats["floaters_removed"] == 0
+    stats = clean_splat.clean(src, tmp_path / "out2.ply", cameras=cams, camera_radius=1e-6)
+    assert stats["floaters_skipped"] == 0 and 0 < stats["floaters_removed"] <= 300
+
+
 # ------------------------------------------------------------------ 3. check_splat on 0 splats
 def test_check_splat_with_no_splats(tmp_path):
     ply = tmp_path / "empty.ply"

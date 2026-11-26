@@ -30,6 +30,10 @@ ROOM_PAD_M = 0.3         # keep this much beyond the walls' SfM points (wall spl
 # Cleaning trims a good splat at the edges. Removing most of it means the splat itself is bad (a diverged
 # training run left 747,778 of 750,000 splats below MIN_OPACITY on the Kaggle smoke test): refuse.
 MAX_REMOVED_FRAC = 0.90
+# The camera-path tube is sized from the scale. Normal runs drop 0-21 % of splats there (classroom 0 %, apartment
+# 4 %, smoke clip 21 %); the hostel (20 Nov 2026), whose scale guess was 3.7x too small, dropped 62 %, most of
+# it real corridor. Above this share the scale is suspect: keep those splats and warn instead.
+MAX_FLOATER_FRAC = 0.30
 
 
 class CleanRefused(ValueError):
@@ -121,6 +125,10 @@ def clean(src: Path, dst: Path, max_aspect: float = MAX_ASPECT, huge_frac: float
         path = np.vstack([*steps, cameras[-1:]]) if len(cameras) > 1 else cameras
         dist, _ = cKDTree(path).query(xyz, distance_upper_bound=camera_radius)
         floater = np.isfinite(dist)
+    floaters_skipped = 0
+    if floater.sum() > MAX_FLOATER_FRAC * n0:
+        floaters_skipped = int(floater.sum())
+        floater[:] = False
     outside = np.zeros(n0, bool)
     if room is not None:
         R, lo, hi = room
@@ -132,7 +140,7 @@ def clean(src: Path, dst: Path, max_aspect: float = MAX_ASPECT, huge_frac: float
              "floaters_removed": int((floater & ~huge & ~faint).sum()),
              "outside_room_removed": int((outside & ~floater & ~huge & ~faint).sum()),
              "max_aspect": max_aspect, "huge_frac": huge_frac if np.isfinite(huge_frac) else None,  # JSON has no inf
-             "min_opacity": min_opacity, "camera_radius": camera_radius}
+             "min_opacity": min_opacity, "camera_radius": camera_radius, "floaters_skipped": floaters_skipped}
     removed = n0 - stats["splats_out"]
     if n0 == 0 or removed > MAX_REMOVED_FRAC * n0:
         parts = ", ".join(f"{stats[k]:,} {k.replace('_removed', '').replace('_', ' ')}" for k in
@@ -141,6 +149,9 @@ def clean(src: Path, dst: Path, max_aspect: float = MAX_ASPECT, huge_frac: float
                            f"(> {MAX_REMOVED_FRAC:.0%}; {parts or 'empty input'}). The trained splat is bad, usually a "
                            "diverged training run; see train_stats in report.json. Nothing was written.", stats)
     write_ply(dst, header, d[keep])
+    if floaters_skipped:
+        print(f"clean_splat: WARNING {floaters_skipped:,} of {n0:,} splats lie on the camera path "
+              f"(> {MAX_FLOATER_FRAC:.0%}); kept them. The scale is probably wrong: pass --metres-per-unit.")
     print(f"clean_splat: {n0} -> {stats['splats_out']} splats; capped {stats['needles_capped']} needles, "
           f"removed {stats['huge_removed']} huge, {stats['faint_removed']} faint and "
           f"{stats['floaters_removed']} floaters on the camera path, {stats['outside_room_removed']} outside the room")
