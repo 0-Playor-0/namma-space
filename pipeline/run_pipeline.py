@@ -719,7 +719,8 @@ def main() -> int:
             cleaned = splat.with_name(splat.stem + "_clean.ply")
             geometry = {}
             try:
-                geometry = clean_splat.scene_geometry(sparse, work / "coverage" / "sparse_txt")
+                geometry = clean_splat.scene_geometry(sparse, work / "coverage" / "sparse_txt",
+                                                         a.metres_per_unit)
             except Exception as e:  # no poses: skip only the floater and room-box passes
                 print(f"clean splat: no scene geometry ({e}); floaters and outside splats kept")
             try:

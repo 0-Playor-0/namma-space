@@ -65,7 +65,7 @@ def write_ply(path: Path, header: str, data: np.ndarray) -> None:
     path.write_bytes(("\n".join(lines) + "\n").encode("ascii") + data.astype("<f4").tobytes())
 
 
-def scene_geometry(sparse: Path, scratch: Path) -> dict:
+def scene_geometry(sparse: Path, scratch: Path, metres_per_unit: float | None = None) -> dict:
     """Keyword arguments for clean() from the COLMAP model: the camera path with FLOATER_RADIUS_M in model
     units (estimated scale), and the room box (levelling rotation, robust point extent + ROOM_PAD_M)."""
     from room_coverage import level_rotation, load_model
@@ -74,7 +74,8 @@ def scene_geometry(sparse: Path, scratch: Path) -> dict:
     pts, tracks, centres, axes = load_model(sparse, scratch)
     R = level_rotation(centres, axes[:, 1])
     P = (pts @ R.T)[tracks >= 3]
-    metres_per_unit, _, _ = estimate_scale(P, centres @ R.T)
+    if not metres_per_unit:  # a measured scale (--metres-per-unit) wins over the camera-height guess
+        metres_per_unit, _, _ = estimate_scale(P, centres @ R.T)
     pad = ROOM_PAD_M / metres_per_unit
     room = (R, np.percentile(P, 1, axis=0) - pad, np.percentile(P, 99, axis=0) + pad)
     return {"cameras": centres, "camera_radius": FLOATER_RADIUS_M / metres_per_unit, "room": room}

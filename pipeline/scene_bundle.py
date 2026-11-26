@@ -94,6 +94,27 @@ def estimate_scale(P: np.ndarray, C: np.ndarray) -> tuple[float, float, float]:
     return ASSUMED_CAMERA_HEIGHT_M / (cam_y - floor), floor, ceiling
 
 
+FLOOR_SEARCH_M = 0.4  # with a given scale, look for the floor this far either side of the camera-height guess
+
+
+def floor_for_scale(P: np.ndarray, C: np.ndarray, s: float, estimated: float) -> float:
+    """Floor height (levelled model units) when the scale is given: the busiest layer of points within
+    FLOOR_SEARCH_M of ASSUMED_CAMERA_HEIGHT_M below the cameras. estimate_scale's lowest-percentile floor can
+    sit far below the real one: on the hostel (20 Nov 2026) reflections in the glossy floor put it 3.7x too
+    low, and a given scale alone would then still float the room metres above y = 0. An `estimated` floor
+    inside the search band is kept, so scenes it already suited do not move."""
+    cam_y = float(np.median(C[:, 1]))
+    guess = cam_y - ASSUMED_CAMERA_HEIGHT_M / s
+    if abs(estimated - guess) <= FLOOR_SEARCH_M / s:
+        return estimated
+    band = P[np.abs(P[:, 1] - guess) <= FLOOR_SEARCH_M / s, 1]
+    if len(band) < 20:
+        return guess
+    counts, edges = np.histogram(band, bins=16)
+    i = int(np.argmax(counts))
+    return float((edges[i] + edges[i + 1]) / 2)
+
+
 def _disk(r: int) -> np.ndarray:
     y, x = np.ogrid[-r:r + 1, -r:r + 1]
     return x * x + y * y <= r * r
@@ -404,7 +425,8 @@ def world_alignment(sparse: Path, scratch: Path, metres_per_unit: float | None =
     P = P[keep]
     s, floor, ceiling = estimate_scale(P, C)
     if metres_per_unit:
-        s = metres_per_unit  # the floor and ceiling still come from the points
+        s = metres_per_unit
+        floor = floor_for_scale(P, C, s, floor)
     mid = C.mean(0)
     t = -s * np.array([mid[0], floor, mid[2]])
     return {"s": float(s), "R": R, "t": t, "P": P, "C": C, "centres": centres, "axes": axes,

@@ -57,6 +57,24 @@ def test_bundle_known_scale(tmp_path):
     assert stats["room_height_m"] == pytest.approx(2.6, rel=0.05)
 
 
+def test_given_scale_finds_the_floor_despite_points_below_it():
+    # Hostel, 20 Nov 2026: reflections in a glossy floor sat far below it, so the lowest-percentile floor and
+    # the camera-height scale came out 3.7x too small. With the scale given, the floor is the point layer
+    # ASSUMED_CAMERA_HEIGHT_M below the cameras, not the stray points.
+    rng = np.random.default_rng(0)
+    s = 2.0                                                   # metres per model unit
+    C = np.c_[rng.uniform(-2, 2, 50), np.zeros(50), rng.uniform(-2, 2, 50)]
+    floor = np.c_[rng.uniform(-3, 3, 3000), np.full(3000, -1.45 / s), rng.uniform(-3, 3, 3000)]
+    floor[:, 1] += rng.normal(0, 0.01, 3000)
+    ghosts = np.c_[rng.uniform(-3, 3, 400), rng.uniform(-3.0, -1.2, 400), rng.uniform(-3, 3, 400)]
+    P = np.vstack([floor, ghosts])
+    _, estimated, _ = scene_bundle.estimate_scale(P, C)
+    assert estimated < -1.0                                   # the guess is fooled by the ghosts
+    assert scene_bundle.floor_for_scale(P, C, s, estimated) == pytest.approx(-1.45 / s, abs=0.05)
+    # An estimate already in the search band is kept as it is.
+    assert scene_bundle.floor_for_scale(P, C, s, -0.70) == -0.70
+
+
 # ------------------------------------------------------------------ world frame baked into the splat
 def _rotmat(q):
     w, x, y, z = q / np.linalg.norm(q)
