@@ -15,7 +15,7 @@ describe('scene switcher options', () => {
 
   it('hides fixtures from visitors', () => {
     const names = visibleScenes({ authoring: false, currentUrl: url('classroom') }).map((s) => s.name);
-    expect(names).toEqual(['classroom', 'real-room', 'apartment']);
+    expect(names).toEqual(['classroom', 'real-room', 'apartment', 'hostel']);
   });
 
   it('lists fixtures in the authoring view, or when a fixture is what is open', () => {
@@ -23,11 +23,9 @@ describe('scene switcher options', () => {
     expect(visibleScenes({ authoring: false, currentUrl: url('fixture') }).map((s) => s.name)).toContain('glb-fixture');
   });
 
-  it('keeps the hostel out of the visitor list until it is enabled', () => {
-    expect(SCENES.find((s) => s.name === 'hostel')?.unlisted).toBe(true);
-    expect(visibleScenes({ authoring: false, currentUrl: url('classroom') }).map((s) => s.name)).not.toContain('hostel');
-    expect(visibleScenes({ authoring: false, currentUrl: url('hostel') }).map((s) => s.name)).toContain('hostel');
-    expect(visibleScenes({ authoring: true, currentUrl: url('classroom') }).map((s) => s.name)).toContain('hostel');
+  it('lists the hostel for visitors', () => {
+    expect(SCENES.find((s) => s.name === 'hostel')?.unlisted).toBeFalsy();
+    expect(visibleScenes({ authoring: false, currentUrl: url('apartment') }).map((s) => s.name)).toContain('hostel');
   });
 
   it('reads the scene name from manifest URLs under any base path', () => {

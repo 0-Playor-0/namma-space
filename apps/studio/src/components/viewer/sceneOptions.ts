@@ -19,8 +19,8 @@ export const SCENES: readonly SceneOption[] = [
   { name: 'classroom', label: 'Classroom: our phone capture (Gaussian splat)', fixture: false },
   { name: 'real-room', label: 'Workshop room: our 70-photo capture (sparse model)', fixture: false },
   { name: 'apartment', label: 'Apartment: external benchmark dataset (Meta Eyeful Tower, MIT)', fixture: false },
-  // Delete `unlisted` once the re-filmed hostel is reconstructed, approved and tagged (docs/HANDOFF_UJESHA.md, step 6).
-  { name: 'hostel', label: 'Hostel: our phone capture (Gaussian splat)', fixture: false, unlisted: true },
+  // Listed from 28 Nov 2026 at the team's request, before a human walkthrough; scale is estimated (docs/HOSTEL_RERUN.md).
+  { name: 'hostel', label: 'Hostel: our phone capture (Gaussian splat)', fixture: false },
   { name: 'splat-fixture', label: 'Synthetic Splat fixture (SOG)', fixture: true },
   { name: 'fixture', label: 'Procedural fixture', fixture: true },
   { name: 'glb-fixture', label: 'Generated GLB fixture', fixture: true },
