@@ -4,20 +4,23 @@
   "label": "Start",
   "category": "entrance",
   "position": [
-   -4.759,
+   1.208,
    1.45,
-   -11.341
+   4.688
   ],
   "approachPoint": [
-   -4.759,
+   1.208,
    1.45,
-   -11.341
+   4.688
   ],
   "aliases": [
    "spawn",
-   "entrance"
+   "entrance",
+   "lift",
+   "lobby",
+   "elevator"
   ],
-  "description": "Where the walk-through begins (a real camera position from the capture).",
+  "description": "Where the walk-through begins: the lift lobby (a real camera position from the capture).",
   "confidence": 1,
   "source": "operator"
  }
