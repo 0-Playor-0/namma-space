@@ -2,20 +2,21 @@
  "status": "needs-review",
  "readiness": "navigation_ready",
  "warnings": [
-  "Scale is estimated from an assumed 1.45 m camera height (room height comes out at 2.43 m)."
+  "Scale is estimated (1.860 m per model unit, set by hand)",
+  "Estimated room height 4.76 m is implausible: the scale guess is probably off."
  ],
  "checks": [
   {
    "id": "scale",
    "label": "Scale",
    "status": "warning",
-   "detail": "0.497 m per model unit, estimated"
+   "detail": "1.860 m per model unit, estimated"
   }
  ],
  "measured": {
-  "walkable_m2": 16.24,
-  "components": 18,
-  "spawn_component_m2": 15.11,
-  "unknown_m2": 202.45
+  "walkable_m2": 44.04,
+  "components": 7,
+  "spawn_component_m2": 43.94,
+  "unknown_m2": 1560.86
  }
 }
