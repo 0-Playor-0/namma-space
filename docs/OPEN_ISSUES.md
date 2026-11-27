@@ -23,18 +23,13 @@ State on 18 Nov 2026, branch `main`. Everything below is either not done or done
 - **Scale is estimated** from an assumed 1.45 m camera height (about ±15 %).
 - **People in the classroom capture** were masked out of training (`dataset_masked`, 895 masks). Checked 18 Nov at
   four close-up spots where students sat (not the whole room): only faint coloured smears remain, no faces.
-- **Hostel full-quality run** (handoff step 2.2) finished 20 Nov on the team laptop; not installed. Compared with the
-  installed preview on 25 Nov (12 camera spots for the new one; only the start spot for the installed one):
-  - The automatic scale was about 3.7x too small. `estimate_scale` takes the 3rd percentile of all points below the
-    camera as the floor; here stray points far below the glossy floor won. The floor near the path is 0.78 units below the
-    camera, so 1.45 m gives about 1.86 m/unit, not 0.507. Still an estimate: no distance has been measured on site.
-  - `clean_splat` uses that scale, so its 0.35 m tube was about 1.3 m: it deleted 430,881 of 689,177 splats.
-    `--metres-per-unit` does not reach `clean_splat`, and does not correct the floor height.
-  - Rebuilt without retraining at 1.86 (`work/hostel_v2`, local): 533K splats, 9.5 MB, 55.3 m2 walkable. Lobby, doors and
-    corridor are readable. Black patches remain on the ceiling and floor.
-  - Camera poses are wrong in places despite 874/876 registered: a ~21 m jump at frame 623 (the walk back is placed as a
-    second corridor) and the opening frames run off to one corner. Routes through those parts are not trustworthy.
-  - The estimator is not fixed in the code yet; the re-filmed hostel could hit it too.
+- **Hostel re-run** (handoff step 2.2): not installed. Before and after on the same video: [HOSTEL_RERUN.md](HOSTEL_RERUN.md).
+  - Best result so far is `work/hostel_v4` (local): trained only on the continuous part of the walk (files 00056–00685),
+    454K splats, 8.8 MB, 44.0 m2 walkable. Lobby and corridors are sharp near the path.
+  - The global solve placed the walk back 21 m off (now flagged by the `sfm_pose_jumps` check) and stretched the
+    opening at the lift doors about 8x (not detected automatically). The slower incremental solve split into 10 pieces.
+  - The automatic scale is still wrong on this video (glossy-floor reflections); v4 uses a hand-set 1.86 m/unit,
+    marked estimated. Its 4.76 m room height says the scale or ceiling is still off: measure a distance on site.
   - The smoke clip and the installed hostel have not been checked for the same scale error.
 
 ## Viewer and navigation

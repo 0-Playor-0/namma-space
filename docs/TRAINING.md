@@ -9,7 +9,6 @@ The pipeline is split so heavy work can move between machines. The hand-off is a
 | Team laptop, Linux (RTX 5060, 8 GB) | capture processing, dev, viewer | Nerfstudio or Brush | Blackwell (sm_120) needs a PyTorch build with CUDA 12.8+ |
 | Lab PC, Windows (A4000, 16 GB) | heavy training | **Brush** (zero setup), or Nerfstudio inside **WSL2** | native-Windows gsplat needs MSVC build tools + CUDA toolkit; avoid unless required |
 | Any laptop | viewer only | none | WebGL2 browser is enough |
-| 20 Nov 2026 | Team laptop (RTX 5060 8 GB, thermal guard) | hostel video, 5 min 16 s, 876 frames, `--mask-people` | final | 224 s | 1,495 s | 2,620 s | 15 s | people masks 2,876 s; rest 40 s | about 2 h | 689K splats trained, 244K after a wrong-scale clean; see OPEN_ISSUES |
 
 ## 1. Windows A4000 machine, Brush (recommended first)
 ```powershell
@@ -53,8 +52,10 @@ web splat falls back to a compressed PLY (`pipeline/compressed_ply.py`), which t
 | Date | Machine | Input | Profile | frames | sfm | train | compress | other | Total | Result |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18 Nov 2026 | Team laptop, Windows 11, RTX 5060 8 GB, COLMAP 4.2.1 + Brush 0.3.0 | `tests/sample_data/capture_short.mp4` (97 frames) | preview | 3 s | 77 s (97/97 registered, global mapper) | 166 s (7k steps) | 9 s (3.7 MB .sog) | 4 s | about 4.3 min | checks passed; nav grid 3.6 m² walkable (expected for the short clip) |
+| 20 Nov 2026 | Team laptop (RTX 5060 8 GB, thermal guard) | hostel video, 5 min 16 s, 876 frames, `--mask-people` | final | 224 s | 1,495 s | 2,620 s | 15 s | people masks 2,876 s; rest 40 s | about 2 h | 689K splats trained, 244K after a wrong-scale clean; see OPEN_ISSUES |
+| 26 Nov 2026 | Team laptop (RTX 5060 8 GB, thermal guard) | the 20 Nov hostel run trimmed to 569 frames (poses and masks reused) | final | — | — | 85,909 s (23.9 h wall; 7.2 h paused by the guard) | 21 s | rest 23 s | about 24 h | 490K splats trained, 454K after cleaning; see HOSTEL_RERUN.md |
 
-The pipeline ran at below-normal priority with a thermal guard (pause at 83 °C GPU or < 400 MB free RAM). The smoke test never paused; the hostel run paused many times, so its times are longer than unthrottled ones.
+The pipeline ran at below-normal priority with a thermal guard (pause at 83 °C GPU or < 400 MB free RAM). The smoke test never paused; the hostel runs paused many times (the 26 Nov run 32 times, mostly for low RAM), so their times are longer than unthrottled ones.
 
 ## Moving between machines
 ```text
