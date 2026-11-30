@@ -7,7 +7,7 @@ State on 18 Nov 2026, branch `main`. Everything below is either not done or done
   to `main` deploys production; other branches get previews behind team login.
 - **Round 1 PDF links.** The submitted Round 1 PDFs link to files on `round1/viewer-pipeline` (e.g. `viewer/`,
   `docs/HANDOFF_UJESHA.md`) that Round 2 removed. They break once this branch is merged there; the HTML sources in
-  `docs/submission/` now point at the Round 1 commit `d5aa11a` instead. Merge to the default branch only after
+  `docs/submission/round1/` now point at the Round 1 commit `d5aa11a` instead. Merge to the default branch only after
   Round 1 judging no longer needs those links, or keep `round1/viewer-pipeline` and merge elsewhere.
 
 ## Reconstruction
@@ -23,7 +23,7 @@ State on 18 Nov 2026, branch `main`. Everything below is either not done or done
 - **Scale is estimated** from an assumed 1.45 m camera height (about ±15 %).
 - **People in the classroom capture** were masked out of training (`dataset_masked`, 895 masks). Checked 18 Nov at
   four close-up spots where students sat (not the whole room): only faint coloured smears remain, no faces.
-- **Hostel re-run** (handoff step 2.2): `work/hostel_v4` installed as `scenes/hostel` on 27 Nov (listed in the switcher from 28 Nov at the team's request; not yet approved by a walkthrough). Before and after on the same video: [HOSTEL_RERUN.md](HOSTEL_RERUN.md).
+- **Hostel re-run** (handoff step 2.2): `work/hostel_v4` installed as `scenes/hostel` on 27 Nov (listed in the switcher 28 Nov, unlisted again 30 Nov: open it with `?scene=hostel`; not yet approved by a walkthrough). Before and after on the same video: [HOSTEL_RERUN.md](HOSTEL_RERUN.md).
   - Best result so far is `work/hostel_v4` (local): trained only on the continuous part of the walk (files 00056–00685),
     454K splats, 8.8 MB, 44.0 m2 walkable. Lobby and corridors are sharp near the path.
   - The global solve placed the walk back 21 m off (now flagged by the `sfm_pose_jumps` check) and stretched the

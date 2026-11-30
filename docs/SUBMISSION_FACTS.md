@@ -1,7 +1,7 @@
 # Facts for the submission material
 
-For whoever makes the screen recordings, demo video, PDF and abstract (`docs/HANDOFF_UJESHA.md`, step 7).
-Checked 18 Nov 2026 against production and the scene files on `main`. The hostel rows were updated 27 Nov and are live (merged to `main` 28 Nov; the hostel is in the Scene dropdown).
+For whoever makes the screen recordings, demo video, PDF and abstract (`docs/archive/HANDOFF_UJESHA.md`, step 7).
+Checked 18 Nov 2026 against production and the scene files on `main`. The hostel rows were updated 27 Nov and are live (merged to `main` 28 Nov). From 30 Nov the hostel is not in the Scene dropdown; it opens with `?scene=hostel`.
 
 ## Production
 

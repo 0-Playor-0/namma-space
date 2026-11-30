@@ -13,7 +13,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const DOCS = path.join(ROOT, 'docs', 'submission');
+const DOCS = path.join(ROOT, 'docs', 'submission', 'round1');
 
 const JOBS = [
   { html: 'abstract.html', pdf: 'Technical_Abstract.pdf', maxPages: 5 },

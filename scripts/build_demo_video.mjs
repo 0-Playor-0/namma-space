@@ -27,7 +27,7 @@ const SAMPLE_IMAGES = path.join(ROOT, 'tests', 'sample_data', 'images');
 const VOICE = process.env.DEMO_VOICE || 'Samantha';
 const W = 1280;
 const H = 720;
-const FINAL = path.join(ROOT, 'docs', 'submission', 'Namma_Space_Demo.mp4');
+const FINAL = path.join(ROOT, 'docs', 'submission', 'round1', 'Namma_Space_Demo.mp4');
 
 for (const dir of ['audio', 'clips', 'slides', 'record']) {
   fs.mkdirSync(path.join(OUT, dir), { recursive: true });

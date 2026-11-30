@@ -5,14 +5,13 @@
 **A phone video of an indoor space becomes a walkable 3D twin in the browser, with tagged places, search and
 turn-by-turn walking directions.** Techfest 2026-27, IIT Bombay, Round 2. Team TM-12354C3F6F2, Vellore Institute of Technology.
 
-**Live site: <https://namma-space-pearl.vercel.app>** (no install). It currently serves the Round 1 build; the
-Round 2 features below go live with the Round 2 deployment.
+**Live site: <https://namma-space-pearl.vercel.app>** (no install).
 The Round 1 submission stays frozen in the original repository, <https://github.com/ujeshauchitha-glitch/NAMMA-SPACE>
 (branch `round1/viewer-pipeline`), so the Round 1 links keep working.
 
 ## Try it in 30 seconds
 
-1. Open the site. In the **Scene** dropdown pick **Apartment** (it has seven tagged places; the classroom has one).
+1. Open the site. In the **Scene** dropdown pick **Apartment** (seven tagged places; the classroom has four).
 2. Press **`/`**, type `bathrom` (the typo is on purpose), press **Enter**: the camera turns to the bathroom if it is in
    view, its card opens and a faint route is drawn on the floor.
 3. Click **Route here** (or press Enter again): the guidance panel shows the next step, metres left and walking time
@@ -88,8 +87,8 @@ Linux works the same way after `scripts/setup_tools.sh` (pycolmap + gsplat). `--
 RTX 5060 (measured times in [docs/TRAINING.md](docs/TRAINING.md)). On an 8 GB GPU add `--max-splats 1000000` if
 training runs out of memory.
 
-*Kaggle* ([`notebooks/kaggle_reconstruct.ipynb`](notebooks/kaggle_reconstruct.ipynb)) is no longer used: it was
-tested on the CPU only and never run on a Kaggle GPU. Copy `work/<name>/bundle/` to `apps/studio/public/scenes/<name>/` and open
+*Kaggle* ([`notebooks/kaggle_reconstruct.ipynb`](notebooks/kaggle_reconstruct.ipynb)) is
+an alternative route: it ran end to end on a Kaggle T4 on 15 Nov (sample clip: poses ~2 min, preview training ~4 min); our own GPU is the main path. Copy `work/<name>/bundle/` to `apps/studio/public/scenes/<name>/` and open
 `/?scene=/scenes/<name>/manifest.json`. Details: [docs/TRAINING.md](docs/TRAINING.md), [pipeline/](pipeline/).
 
 ## Tag places (POI editor)
@@ -133,7 +132,7 @@ have **98.2 % line and 91.5 % branch coverage**; all of `src/lib` has 91.4 % lin
 | `apps/studio/src/engine/` | PlayCanvas viewer (`PlayCanvasViewer.ts`), splat crop, tweens |
 | `apps/studio/public/scenes/` | Scene bundles shipped with the site |
 | `pipeline/` | Reconstruction: frames, poses, training, cleaning, compression, scene bundle |
-| `notebooks/` | Kaggle notebook and its generator (no longer used; CPU-tested only) |
+| `notebooks/` | Kaggle notebook and its generator (an alternative route: it ran end to end on a Kaggle T4 on 15 Nov (sample clip: poses ~2 min, preview training ~4 min); our own GPU is the main path) |
 | `tests/` | Pipeline tests and the sample capture (`tests/sample_data/`) |
 | `scripts/` | Tool setup for Windows (`setup_tools.ps1`) and Linux (`setup_tools.sh`) |
 | `docs/` | Design notes, capture SOP, training guide, open issues; `docs/submission/` holds the submissions |
@@ -145,7 +144,7 @@ have **98.2 % line and 91.5 % branch coverage**; all of `src/lib` has 91.4 % lin
 - **Splat artefacts.** Views far from where the phone went streak or blur; the floor ribbon can float slightly
   above a lumpy splat floor. The bounds crop hides the haze outside the room, but not large splats inside it.
 - **One floor.** No stairs, lifts or multi-storey routing.
-- **Reconstruction needs an NVIDIA GPU** on one of our own machines (the Kaggle notebook was dropped).
+- **Reconstruction needs an NVIDIA GPU** on one of our own machines (the Kaggle notebook is an alternative route: it ran end to end on a Kaggle T4 on 15 Nov (sample clip: poses ~2 min, preview training ~4 min); our own GPU is the main path).
 - **Phones:** touch look and tap work; there is no virtual joystick, so walking means Follow route.
 
 Open problems and next steps: [docs/OPEN_ISSUES.md](docs/OPEN_ISSUES.md). Third-party tools and licences: [CREDITS.md](CREDITS.md).
